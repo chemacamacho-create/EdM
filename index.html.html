@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador CAC &amp; CLV – Directivos</title>
+  <style>
+:root{
+  --bg:#eef2ff; --card:#fff; --primary:#1f4f7b; --accent:#ff9f1c;
+  --good:#2d9c5a; --ok:#f2c14f; --bad:#e76f51;
+  --border:#dde3f0; --text:#111827; --muted:#6b7280;
+}
+
+*{box-sizing:border-box;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;background:radial-gradient(circle at top left,#dbeafe 0,#eef2ff 50%,#f9fafb 100%);color:var(--text)}
+.wrapper{max-width:1240px;margin:22px auto 60px;padding:0 16px}
+
+h1{margin:0 0 6px;color:var(--primary);letter-spacing:.02em}
+h2{margin:0;color:var(--primary);font-size:1.15rem}
+.subtitle{margin:0;color:var(--muted)}
+.author{margin:.35rem 0 0;color:var(--muted);font-style:italic;font-size:.82rem}
+
+.topbar{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:14px}
+.sector-box{min-width:280px;background:rgba(255,255,255,.75);border:1px solid rgba(209,213,219,.8);border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(15,23,42,.08)}
+.label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px}
+select, input, textarea{border:1px solid var(--border);border-radius:10px;padding:7px 10px;background:#fff}
+select{width:100%}
+.benchline{font-size:.78rem;color:var(--muted);margin-top:8px}
+.hint{font-size:.78rem;color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:3.2fr 2fr;gap:18px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.topbar{flex-direction:column}}
+
+.card{
+  background:var(--card);border:1px solid rgba(209,213,219,.75);
+  border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.12);
+  padding:16px 18px;position:relative;overflow:hidden;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at top right,rgba(59,130,246,.08),transparent 55%);
+  opacity:0;
+  transition:opacity .2s;
+  pointer-events: none;  /* ✅ CLAVE: deja hacer clic en inputs */
+}
+.card:hover::before{opacity:1}
+
+.card-header{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600;background:#e0ecff;color:var(--primary)}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--primary)}
+
+.controls-row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:.85rem;color:var(--muted)}
+.toggle input{display:none}
+.toggle-switch{width:34px;height:18px;border-radius:999px;background:#d1d5db;position:relative;transition:background .2s}
+.toggle-switch::before{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.toggle input:checked + .toggle-switch{background:#2563eb}
+.toggle input:checked + .toggle-switch::before{transform:translateX(16px)}
+
+.advanced-panel{display:none;align-items:center;gap:8px;background:#eef2ff;border:1px dashed #c7d2fe;border-radius:12px;padding:8px 10px}
+.advanced-panel.visible{display:flex}
+.advanced-panel input{width:90px}
+
+.micro-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 8px}
+.btn{
+  border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--primary);
+  padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:transform .1s, box-shadow .1s, background .15s;font-weight:600;
+}
+.btn:hover{background:#eff6ff;transform:translateY(-1px);box-shadow:0 2px 6px rgba(148,163,184,.55)}
+.btn-secondary{color:var(--muted)}
+.small{padding:6px 10px;font-size:.8rem}
+
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.84rem}
+thead{background:#f0f3fb}
+th,td{padding:6px 8px;border-bottom:1px solid #e5e7f0;text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:700}
+.channel-row:nth-child(even){background:#fafbff}
+.channel-row:hover{background:#eff6ff}
+.metric{font-weight:800}
+
+input[type="number"], input[type="text"]{width:100%;font-size:.84rem}
+input[type="text"]{text-align:left}
+input[type="number"]{text-align:right}
+input:focus, select:focus, textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.2)}
+
+.channel-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+.legend{margin-top:10px;color:var(--muted);font-size:.8rem}
+
+.kpi-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.kpi-chip{flex:1 1 150px;background:#f9fafb;border:1px solid var(--border);border-radius:12px;padding:10px}
+.kpi-label{font-size:.75rem;color:var(--muted)}
+.kpi-value{font-size:1rem;font-weight:900}
+
+.badge-indicator{display:inline-flex;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:800;color:#fff}
+.badge-good{background:var(--good)}
+.badge-ok{background:var(--ok);color:#3b2f00}
+.badge-bad{background:var(--bad)}
+
+.summary-box{margin-top:8px;padding:12px;border-radius:14px;background:#f4f5ff;border:1px dashed #c3c8ff}
+.summary-title{font-weight:900;color:var(--primary);margin-bottom:6px}
+.summary-item{margin:4px 0}
+.highlight{color:var(--accent);font-weight:900}
+
+.scenario-box{margin-top:14px;border-top:1px solid #eef2ff;padding-top:12px}
+.scenario-title{font-weight:900;color:var(--primary);margin-bottom:8px}
+.scenario-row{display:flex;gap:8px;margin-bottom:8px}
+.scenario-row input, .scenario-row select{flex:1}
+.jsonbox{width:100%;min-height:84px;font-size:.78rem;color:#111827}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.35);padding:20px;z-index:50}
+.modal.open{display:flex;align-items:center;justify-content:center}
+.modal-inner{width:min(820px, 96vw);background:#fff;border-radius:16px;border:1px solid rgba(209,213,219,.85);box-shadow:0 24px 60px rgba(15,23,42,.25);padding:14px 16px}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.modal-title{font-weight:900;color:var(--primary)}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media (max-width:760px){.grid-3,.grid-2{grid-template-columns:1fr}}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* --- Mejora legibilidad tabla CAC & CLV --- */
+
+/* La tabla puede ocupar más ancho si lo necesita */
+#tablaCanales {
+  table-layout: fixed;
+  width: 100%;
+}
+
+/* Columnas de texto (Canal) */
+#tablaCanales th:nth-child(1),
+#tablaCanales td:nth-child(1) {
+  min-width: 160px;
+}
+
+/* Columnas monetarias */
+#tablaCanales th:nth-child(2),
+#tablaCanales td:nth-child(2),
+#tablaCanales th:nth-child(3),
+#tablaCanales td:nth-child(3),
+#tablaCanales th:nth-child(5),
+#tablaCanales td:nth-child(5),
+#tablaCanales th:nth-child(6),
+#tablaCanales td:nth-child(6),
+#tablaCanales th:nth-child(8),
+#tablaCanales td:nth-child(8),
+#tablaCanales th:nth-child(10),
+#tablaCanales td:nth-child(10) {
+  min-width: 110px;
+}
+
+/* Columnas de ratios y métricas */
+#tablaCanales th:nth-child(7),
+#tablaCanales td:nth-child(7),
+#tablaCanales th:nth-child(9),
+#tablaCanales td:nth-child(9),
+#tablaCanales th:nth-child(11),
+#tablaCanales td:nth-child(11),
+#tablaCanales th:nth-child(12),
+#tablaCanales td:nth-child(12) {
+  min-width: 95px;
+}
+
+#tablaCanales input {
+  padding: 8px 10px;
+  font-size: 0.88rem;
+}
+
+.card {
+  overflow-x: auto;
+}
+
+/* === TABLA: que no aplaste columnas === */
+
+/* 1) La tarjeta puede hacer scroll horizontal si la tabla no cabe */
+.card { 
+  overflow-x: auto; 
+}
+
+/* 2) La tabla puede crecer más allá del ancho del panel */
+#tablaCanales {
+  width: max-content;   /* clave */
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+/* 3) Evita que los números se “partan” o se oculten */
+#tablaCanales th, 
+#tablaCanales td {
+  white-space: nowrap;
+}
+
+/* 4) Inputs con ancho mínimo real (esto es lo que te falta) */
+#tablaCanales input[type="text"],
+#tablaCanales input[type="number"]{
+  min-width: 50px;
+  padding: 4px 5px;
+  font-size: 0.9rem;
+}
+
+/* Canal más ancho */
+#tablaCanales td:first-child input[type="text"]{
+  min-width: 50px;
+}
+
+/* === Mejora visual: inputs editables vs métricas calculadas === */
+
+/* Inputs editables (azul muy claro) */
+#tablaCanales input[data-field],
+#discountRate,
+#sectorSelect,
+#scenarioName,
+#scenarioSelect,
+#bmBad,#bmOk,#bmGood,#bmPayback,#bmNote {
+  background: #eaf3ff !important;
+}
+
+/* Métricas calculadas (gris claro) */
+#tablaCanales td.metric,
+#tablaCanales td[data-field="cac"],
+#tablaCanales td[data-field="clv"],
+#tablaCanales td[data-field="ltvCac"],
+#tablaCanales td[data-field="payback"] {
+  background: #f3f4f6;
+}
+
+/* Sutil separación visual */
+#tablaCanales td.metric {
+  border-left: 1px solid rgba(209,213,219,0.6);
+}
+
+/* Resalta la fila mientras editas */
+#tablaCanales tr.channel-row:has(input:focus) {
+  outline: 2px solid rgba(37, 99, 235, 0.18);
+  outline-offset: -2px;
+}
+
+
+/* === Mobile Executive View === */
+.mobile-only { display: none; }
+
+@media (max-width: 768px) {
+  .mobile-only { display: inline-flex; }
+  .topbar { gap: 10px; }
+  h1 { font-size: 1.35rem; }
+  .sector-box { width: 100%; min-width: auto; }
+  .micro-actions { display: none; } /* en móvil: menos ruido */
+  .kpi-row { flex-direction: column; }
+  .kpi-chip { width: 100%; }
+  .summary-box { font-size: 0.92rem; }
+  canvas { height: 220px !important; }
+
+  /* Inputs más cómodos cuando se muestren */
+  #tablaCanales input[type="text"],
+  #tablaCanales input[type="number"]{
+    min-width: 120px;
+    font-size: 1rem;
+  }
+
+  /* Por defecto: vista ejecutiva (solo columnas clave) */
+  body.mobile-exec #tablaCanales th:nth-child(2),
+  body.mobile-exec #tablaCanales td:nth-child(2),
+  body.mobile-exec #tablaCanales th:nth-child(3),
+  body.mobile-exec #tablaCanales td:nth-child(3),
+  body.mobile-exec #tablaCanales th:nth-child(4),
+  body.mobile-exec #tablaCanales td:nth-child(4),
+  body.mobile-exec #tablaCanales th:nth-child(6),
+  body.mobile-exec #tablaCanales td:nth-child(6),
+  body.mobile-exec #tablaCanales th:nth-child(7),
+  body.mobile-exec #tablaCanales td:nth-child(7),
+  body.mobile-exec #tablaCanales th:nth-child(8),
+  body.mobile-exec #tablaCanales td:nth-child(8),
+  body.mobile-exec #tablaCanales th:nth-child(9),
+  body.mobile-exec #tablaCanales td:nth-child(9) {
+    display: none;
+  }
+
+  /* Ajustes de ancho para resultados */
+  body.mobile-exec #tablaCanales th:nth-child(1),
+  body.mobile-exec #tablaCanales td:nth-child(1) { min-width: 160px; }
+
+  body.mobile-exec #tablaCanales th:nth-child(5),
+  body.mobile-exec #tablaCanales td:nth-child(5),
+  body.mobile-exec #tablaCanales th:nth-child(10),
+  body.mobile-exec #tablaCanales td:nth-child(10),
+  body.mobile-exec #tablaCanales th:nth-child(11),
+  body.mobile-exec #tablaCanales td:nth-child(11),
+  body.mobile-exec #tablaCanales th:nth-child(12),
+  body.mobile-exec #tablaCanales td:nth-child(12) { min-width: 110px; }
+
+  /* En móvil, evita scroll lateral en executive view */
+  body.mobile-exec #panelInputs { overflow-x: hidden; }
+}
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="topbar">
+      <div>
+        <h1>Simulador CAC &amp; CLV para Directivos</h1>
+        <p class="subtitle">
+          Juega con hipótesis por canal y mira CAC, CLV, LTV/CAC, payback y lectura estratégica con benchmarks por sector.
+        </p>
+        <p class="author">Autor: José María Camacho, Área de Estrategias de Mercado (San Telmo Business School)</p>
+      </div>
+
+      <div class="sector-box">
+        <label class="label" for="sectorSelect">Sector</label>
+        <select id="sectorSelect">
+          <option value="saas">SaaS</option>
+          <option value="retail">Retail</option>
+          <option value="turismo">Turismo / Hotel</option>
+          <option value="b2b">Industrial B2B</option>
+          <option value="salud">Salud</option>
+          <option value="alimentacion">Alimentación</option>
+          <option value="custom">Personalizado</option>
+        </select>
+
+        <div class="benchline" id="benchLine">—</div>
+        <button class="btn small" id="openBenchBtn" type="button">⚙️ Ajustar benchmarks</button>
+        <button class="btn small btn-secondary mobile-only" id="mobileViewToggleBtn" type="button">📱 Vista: Executive</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- PANEL IZQ -->
+      <div class="card">
+        <div class="card-header">
+          <h2>1) Supuestos y canales</h2>
+          <span class="badge"><span class="badge-dot"></span> Edita inputs</span>
+        </div>
+
+        <div class="controls-row">
+          <label class="toggle">
+            <input type="checkbox" id="advancedToggle" />
+            <span class="toggle-switch"></span>
+            <span>Vista avanzada (CLV con descuento)</span>
+          </label>
+
+          <div class="advanced-panel" id="advancedPanel">
+            <label for="discountRate">Tasa de descuento anual (r)</label>
+            <input type="number" id="discountRate" value="0.10" min="0" max="0.5" step="0.01" />
+            <span class="hint">CLV = margen neto × retención / (1 + r − retención)</span>
+          </div>
+        </div>
+
+        <div class="micro-actions">
+          <button class="btn small" type="button" id="btnRetPlus">+10% Retención</button>
+          <button class="btn small" type="button" id="btnCacMinus">-10% CAC (costes)</button>
+          <button class="btn small" type="button" id="btnMarginPlus">+5pp Margen</button>
+          <button class="btn small btn-secondary" type="button" id="btnReset">↩︎ Reset valores</button>
+        </div>
+
+        <table id="tablaCanales">
+          <thead>
+            <tr>
+              <th>Canal</th>
+              <th>Coste MKT<br>(€)</th>
+              <th>Coste Ventas<br>(€)</th>
+              <th>Nuevos<br>clientes</th>
+              <th>CAC<br>(€)</th>
+              <th>Ingreso anual<br>(€)</th>
+              <th>Margen %</th>
+              <th>Coste servicio anual<br>(€)</th>
+              <th>Retención<br>(anual)</th>
+              <th>CLV aprox.<br>(€)</th>
+              <th>LTV/CAC</th>
+              <th>Payback<br>(meses)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="channel-row">
+              <td><input type="text" value="Redes sociales" data-field="nombre" /></td>
+              <td><input type="number" value="15000" min="0" step="100" data-field="mkt" /></td>
+              <td><input type="number" value="5000" min="0" step="100" data-field="ventas" /></td>
+              <td><input type="number" value="400" min="1" step="1" data-field="clientes" /></td>
+              <td class="metric" data-field="cac">–</td>
+              <td><input type="number" value="120" min="0" step="10" data-field="ingreso" /></td>
+              <td><input type="number" value="0.60" min="0" max="1" step="0.01" data-field="margen" /></td>
+              <td><input type="number" value="10" min="0" step="1" data-field="servicio" /></td>
+              <td><input type="number" value="0.50" min="0" max="0.99" step="0.01" data-field="retencion" /></td>
+              <td class="metric" data-field="clv">–</td>
+              <td class="metric" data-field="ltvCac">–</td>
+              <td class="metric" data-field="payback">–</td>
+            </tr>
+
+            <tr class="channel-row">
+              <td><input type="text" value="Referidos" data-field="nombre" /></td>
+              <td><input type="number" value="4000" min="0" step="100" data-field="mkt" /></td>
+              <td><input type="number" value="4000" min="0" step="100" data-field="ventas" /></td>
+              <td><input type="number" value="80" min="1" step="1" data-field="clientes" /></td>
+              <td class="metric" data-field="cac">–</td>
+              <td><input type="number" value="150" min="0" step="10" data-field="ingreso" /></td>
+              <td><input type="number" value="0.65" min="0" max="1" step="0.01" data-field="margen" /></td>
+              <td><input type="number" value="12" min="0" step="1" data-field="servicio" /></td>
+              <td><input type="number" value="0.80" min="0" max="0.99" step="0.01" data-field="retencion" /></td>
+              <td class="metric" data-field="clv">–</td>
+              <td class="metric" data-field="ltvCac">–</td>
+              <td class="metric" data-field="payback">–</td>
+            </tr>
+
+            <tr class="channel-row">
+              <td><input type="text" value="Ferias / Eventos" data-field="nombre" /></td>
+              <td><input type="number" value="12000" min="0" step="100" data-field="mkt" /></td>
+              <td><input type="number" value="18000" min="0" step="100" data-field="ventas" /></td>
+              <td><input type="number" value="100" min="1" step="1" data-field="clientes" /></td>
+              <td class="metric" data-field="cac">–</td>
+              <td><input type="number" value="250" min="0" step="10" data-field="ingreso" /></td>
+              <td><input type="number" value="0.55" min="0" max="1" step="0.01" data-field="margen" /></td>
+              <td><input type="number" value="25" min="0" step="1" data-field="servicio" /></td>
+              <td><input type="number" value="0.70" min="0" max="0.99" step="0.01" data-field="retencion" /></td>
+              <td class="metric" data-field="clv">–</td>
+              <td class="metric" data-field="ltvCac">–</td>
+              <td class="metric" data-field="payback">–</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="channel-actions">
+          <button type="button" class="btn" id="addChannelBtn">➕ Añadir canal</button>
+          <button type="button" class="btn btn-secondary" id="removeChannelBtn">➖ Eliminar último canal</button>
+        </div>
+
+        <div class="legend" id="legendLine">—</div>
+
+        <div class="kpi-row">
+          <div class="kpi-chip">
+            <div class="kpi-label">CAC medio ponderado</div>
+            <div class="kpi-value" id="kpiCacMedio">–</div>
+          </div>
+          <div class="kpi-chip">
+            <div class="kpi-label">CLV medio ponderado</div>
+            <div class="kpi-value" id="kpiClvMedio">–</div>
+          </div>
+          <div class="kpi-chip">
+            <div class="kpi-label">LTV/CAC total</div>
+            <div class="kpi-value" id="kpiLtvCacTotal">–</div>
+          </div>
+          <div class="kpi-chip">
+            <div class="kpi-label">Payback total (meses)</div>
+            <div class="kpi-value" id="kpiPaybackTotal">–</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL DCHO -->
+      <div class="card">
+        <div class="card-header">
+          <h2>2) Lectura estratégica</h2>
+          <span class="badge"><span class="badge-dot"></span> Contexto sectorial</span>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-title">Resumen ejecutivo</div>
+          <div class="summary-item" id="summaryBestChannel"></div>
+          <div class="summary-item" id="summaryRiskChannels"></div>
+          <div class="summary-item" id="summaryAdvice"></div>
+        </div>
+
+        <h2 style="margin-top: 1.1rem;">3) LTV/CAC por canal</h2>
+        <canvas id="ltvCacChart" height="210"></canvas>
+
+        <div class="scenario-box">
+          <div class="scenario-title">Escenarios</div>
+          <div class="scenario-row">
+            <input id="scenarioName" type="text" placeholder="Nombre del escenario (ej. ‘Q1 agresivo’)">
+            <button class="btn small" id="saveScenarioBtn" type="button">💾 Guardar</button>
+          </div>
+          <div class="scenario-row">
+            <select id="scenarioSelect"></select>
+            <button class="btn small" id="loadScenarioBtn" type="button">📂 Cargar</button>
+            <button class="btn small btn-secondary" id="deleteScenarioBtn" type="button">🗑️ Borrar</button>
+          </div>
+          <div class="scenario-row">
+            <button class="btn small btn-secondary" id="exportBtn" type="button">⬇️ Exportar JSON</button>
+            <button class="btn small btn-secondary" id="importBtn" type="button">⬆️ Importar JSON</button>
+          </div>
+          <textarea id="jsonBox" class="jsonbox" placeholder="Aquí aparece el JSON para copiar/pegar (export/import)."></textarea>
+        </div>
+
+        <!-- Modal benchmarks -->
+        <div class="modal" id="benchModal" aria-hidden="true">
+          <div class="modal-inner">
+            <div class="modal-header">
+              <div>
+                <div class="modal-title">Benchmarks (sector / personalizado)</div>
+                <div class="hint">Orientativos. Si seleccionas “Personalizado”, estos valores se usan en lectura y semáforos.</div>
+              </div>
+              <button class="btn small btn-secondary" id="closeBenchBtn" type="button">✕</button>
+            </div>
+
+            <div class="grid-3">
+              <div>
+                <label class="label">LTV/CAC “Riesgo” (&lt;)</label>
+                <input type="number" id="bmBad" step="0.1" min="0" value="2">
+              </div>
+              <div>
+                <label class="label">LTV/CAC “OK” (≥)</label>
+                <input type="number" id="bmOk" step="0.1" min="0" value="2.5">
+              </div>
+              <div>
+                <label class="label">LTV/CAC “Saludable” (≥)</label>
+                <input type="number" id="bmGood" step="0.1" min="0" value="3">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label class="label">Payback objetivo (meses)</label>
+                <input type="number" id="bmPayback" step="1" min="1" value="12">
+              </div>
+              <div>
+                <label class="label">Nota sectorial (para lectura)</label>
+                <input type="text" id="bmNote" value="Referencia orientativa para discusión.">
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button class="btn" id="applyBenchBtn" type="button">Aplicar</button>
+              <button class="btn btn-secondary" id="resetBenchBtn" type="button">Restaurar sector</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  
+
+  <script>
+let chart;
+let rowTemplateHTML = "";
+let initialState = null;
+
+// Benchmarks orientativos (ajustables)
+const sectorBenchmarks = {
+  saas:        { bad: 2.0, ok: 3.0, good: 4.0, payback: 12, note: "En SaaS suele importar mucho payback y churn. Busca eficiencia + retención." },
+  retail:      { bad: 1.5, ok: 2.0, good: 3.0, payback: 6,  note: "En retail el margen y la frecuencia mandan. Ojo con promos que bajan CLV." },
+  turismo:     { bad: 1.5, ok: 2.0, good: 3.0, payback: 9,  note: "Turismo/hotel: estacionalidad, repetición y upselling influyen mucho en CLV." },
+  b2b:         { bad: 2.0, ok: 3.0, good: 4.0, payback: 18, note: "Industrial B2B: ciclo de ventas largo. Se tolera CAC alto si retención/renewal es fuerte." },
+  salud:       { bad: 1.8, ok: 2.5, good: 3.5, payback: 12, note: "Salud: confianza y retención son clave; cost-to-serve puede ser decisivo." },
+  alimentacion:{ bad: 1.5, ok: 2.2, good: 3.2, payback: 6,  note: "Alimentación: alta recurrencia potencial, pero márgenes ajustados. Controlar CAC y eficiencia operativa." },
+  custom:      { bad: 2.0, ok: 2.5, good: 3.0, payback: 12, note: "Referencia orientativa para discusión." }
+};
+
+// estado vigente (se adapta al sector o a custom)
+let activeBench = { ...sectorBenchmarks.saas };
+
+function fmt(value, decimals=1) {
+  if (value === null || isNaN(value)) return "–";
+  return value.toLocaleString("es-ES", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+function badgeForRatio(ratio) {
+  if (!ratio || isNaN(ratio) || ratio <= 0) return "–";
+  if (ratio >= activeBench.good) return `${fmt(ratio,2)} <br><span class="badge-indicator badge-good">Saludable</span>`;
+  if (ratio >= activeBench.ok)   return `${fmt(ratio,2)} <br><span class="badge-indicator badge-ok">OK</span>`;
+  if (ratio < activeBench.bad)   return `${fmt(ratio,2)} <br><span class="badge-indicator badge-bad">Riesgo</span>`;
+  return `${fmt(ratio,2)} <br><span class="badge-indicator badge-ok">Ajustado</span>`;
+}
+
+function updateBenchUI() {
+  const sector = document.getElementById("sectorSelect").value;
+  const base = sectorBenchmarks[sector] || sectorBenchmarks.saas;
+
+  // si no es custom, arrastramos benchmark del sector
+  if (sector !== "custom") activeBench = { ...base };
+
+  document.getElementById("benchLine").textContent =
+    `Umbrales LTV/CAC (Riesgo < ${activeBench.bad} | OK ≥ ${activeBench.ok} | Saludable ≥ ${activeBench.good}) · Payback objetivo: ≤ ${activeBench.payback} meses.`;
+
+  document.getElementById("legendLine").textContent =
+    `Semáforo sectorial: Riesgo < ${activeBench.bad} · OK ≥ ${activeBench.ok} · Saludable ≥ ${activeBench.good}. Payback objetivo ≤ ${activeBench.payback} meses.`;
+
+  recalc();
+}
+
+function clvCalc(margenNetoAnual, retencion, advanced, r) {
+  if (retencion < 0 || retencion >= 0.99) return null;
+  if (!advanced) {
+    return margenNetoAnual / (1 - retencion);
+  }
+  const denom = 1 + r - retencion;
+  if (denom <= 0) return null;
+  return (margenNetoAnual * retencion) / denom;
+}
+
+function recalc() {
+  const rows = document.querySelectorAll(".channel-row");
+  const advanced = document.getElementById("advancedToggle").checked;
+  const r = parseFloat(document.getElementById("discountRate").value) || 0;
+
+  let totalClientes = 0;
+  let sumaCac = 0;
+  let sumaClv = 0;
+  let sumaPayback = 0; // ponderado por clientes
+
+  const data = [];
+
+  rows.forEach((row, idx) => {
+    const nombreInput = row.querySelector('input[data-field="nombre"]');
+    const nombre = (nombreInput.value || `Canal ${idx+1}`).trim();
+    nombreInput.value = nombre;
+
+    const mkt = parseFloat(row.querySelector('input[data-field="mkt"]').value) || 0;
+    const ventas = parseFloat(row.querySelector('input[data-field="ventas"]').value) || 0;
+    const clientes = parseFloat(row.querySelector('input[data-field="clientes"]').value) || 0;
+    const ingreso = parseFloat(row.querySelector('input[data-field="ingreso"]').value) || 0;
+    const margen = parseFloat(row.querySelector('input[data-field="margen"]').value) || 0;
+    const servicio = parseFloat(row.querySelector('input[data-field="servicio"]').value) || 0;
+    const retencion = parseFloat(row.querySelector('input[data-field="retencion"]').value) || 0;
+
+    const costeTotal = mkt + ventas;
+
+    const cac = (clientes > 0) ? (costeTotal / clientes) : null;
+
+    const margenBrutoAnual = ingreso * margen;
+    const margenNetoAnual = margenBrutoAnual - servicio;
+
+    const clv = (margenNetoAnual > 0) ? clvCalc(margenNetoAnual, retencion, advanced, r) : null;
+    const ratio = (cac && clv && cac > 0 && clv > 0) ? (clv / cac) : null;
+
+    // Payback (meses) = CAC / (margenNetoAnual/12)
+    const payback = (cac && margenNetoAnual > 0) ? (cac / (margenNetoAnual / 12)) : null;
+
+    // pintar
+    row.querySelector('[data-field="cac"]').textContent = (cac ? fmt(cac,1) : "–");
+    row.querySelector('[data-field="clv"]').textContent = (clv ? fmt(clv,1) : "–");
+    row.querySelector('[data-field="ltvCac"]').innerHTML = badgeForRatio(ratio);
+    row.querySelector('[data-field="payback"]').textContent = (payback ? fmt(payback,1) : "–");
+
+    data.push({ nombre, clientes, cac, clv, ratio, payback });
+
+    if (clientes > 0 && cac && clv) {
+      totalClientes += clientes;
+      sumaCac += cac * clientes;
+      sumaClv += clv * clientes;
+    }
+    if (clientes > 0 && payback) {
+      sumaPayback += payback * clientes;
+    }
+  });
+
+  // KPIs
+  const kpiCacMedio = document.getElementById("kpiCacMedio");
+  const kpiClvMedio = document.getElementById("kpiClvMedio");
+  const kpiRatio = document.getElementById("kpiLtvCacTotal");
+  const kpiPayback = document.getElementById("kpiPaybackTotal");
+
+  if (totalClientes > 0) {
+    const cacMedio = sumaCac / totalClientes;
+    const clvMedio = sumaClv / totalClientes;
+    const ratioTotal = (cacMedio > 0) ? (clvMedio / cacMedio) : null;
+    const paybackTotal = (sumaPayback > 0) ? (sumaPayback / totalClientes) : null;
+
+    kpiCacMedio.textContent = `${fmt(cacMedio,1)} €/cliente`;
+    kpiClvMedio.textContent = `${fmt(clvMedio,1)} €/cliente`;
+    kpiRatio.textContent = ratioTotal ? fmt(ratioTotal,2) : "–";
+    kpiPayback.textContent = paybackTotal ? `${fmt(paybackTotal,1)} meses` : "–";
+
+    updateSummary(data, ratioTotal, paybackTotal);
+  } else {
+    kpiCacMedio.textContent = "–";
+    kpiClvMedio.textContent = "–";
+    kpiRatio.textContent = "–";
+    kpiPayback.textContent = "–";
+    updateSummary(data, null, null);
+  }
+
+  updateChart(data);
+  updateRemoveButtonState();
+}
+
+function updateSummary(data, ratioTotal, paybackTotal) {
+  const best = document.getElementById("summaryBestChannel");
+  const risk = document.getElementById("summaryRiskChannels");
+  const advice = document.getElementById("summaryAdvice");
+
+  const valid = data.filter(d => d.ratio && d.ratio > 0);
+
+  if (valid.length === 0) {
+    best.textContent = "Introduce datos para ver el resumen.";
+    risk.textContent = "";
+    advice.textContent = "";
+    return;
+  }
+
+  const sorted = [...valid].sort((a,b) => b.ratio - a.ratio);
+  const top = sorted[0];
+
+  best.innerHTML =
+    `🔎 <strong>Mejor canal (valor):</strong> <span class="highlight">${top.nombre}</span> ` +
+    `con LTV/CAC <strong>${fmt(top.ratio,2)}</strong>.`;
+
+  const riskChannels = valid.filter(d => d.ratio < activeBench.bad);
+  if (riskChannels.length) {
+    risk.innerHTML =
+      `⚠️ <strong>En riesgo:</strong> ` +
+      riskChannels.map(d => `${d.nombre} (${fmt(d.ratio,2)})`).join(", ") +
+      `.`;
+  } else {
+    risk.innerHTML = `✅ <strong>Sin canales en “riesgo severo”</strong> (LTV/CAC &lt; ${activeBench.bad}).`;
+  }
+
+  // lectura por sector
+  const sector = document.getElementById("sectorSelect").value;
+  const note = activeBench.note || "";
+  let msg = `📌 <strong>Referencia sectorial:</strong> ${note} `;
+
+  if (ratioTotal && !isNaN(ratioTotal)) {
+    if (ratioTotal >= activeBench.good) {
+      msg += `Unidad económica <strong>saludable</strong> vs benchmark (≥ ${activeBench.good}). `;
+      msg += `Puedes plantearte acelerar inversión en los mejores canales (sin romper payback).`;
+    } else if (ratioTotal >= activeBench.ok) {
+      msg += `Modelo <strong>OK pero ajustado</strong> (≥ ${activeBench.ok}). `;
+      msg += `Antes de escalar agresivo, sube retención y/o margen neto, o reduce coste comercial.`;
+    } else {
+      msg += `Modelo <strong>frágil</strong> frente al benchmark. `;
+      msg += `Prioriza arreglar: (1) retención, (2) margen neto / cost-to-serve, (3) CAC (ventas+marketing).`;
+    }
+  }
+
+  if (paybackTotal && !isNaN(paybackTotal)) {
+    msg += ` <br>⏱️ <strong>Payback:</strong> ${fmt(paybackTotal,1)} meses (objetivo ≤ ${activeBench.payback}). `;
+    if (paybackTotal <= activeBench.payback) msg += `Correcto para escalar con más confianza.`;
+    else msg += `Ojo: crecimiento exige financiación/tesorería; revisa pricing, onboarding y coste comercial.`;
+  }
+
+  advice.innerHTML = msg;
+}
+
+function updateChart(data) {
+  const ctx = document.getElementById("ltvCacChart").getContext("2d");
+  const labels = data.map(d => d.nombre);
+  const ratios = data.map(d => d.ratio || 0);
+
+  if (!chart) {
+    chart = new Chart(ctx, {
+      type: "bar",
+      data: { labels, datasets: [{ label: "LTV/CAC por canal", data: ratios, borderWidth: 1 }] },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+  } else {
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = ratios;
+    chart.update();
+  }
+}
+
+// ---- filas dinámicas ----
+function addChannel() {
+  const tbody = document.querySelector("#tablaCanales tbody");
+  const rows = tbody.querySelectorAll(".channel-row");
+
+  const tr = document.createElement("tr");
+  tr.className = "channel-row";
+  tr.innerHTML = rowTemplateHTML;
+
+  const idx = rows.length + 1;
+  tr.querySelector('input[data-field="nombre"]').value = `Nuevo canal ${idx}`;
+  tr.querySelector('input[data-field="mkt"]').value = 8000;
+  tr.querySelector('input[data-field="ventas"]').value = 8000;
+  tr.querySelector('input[data-field="clientes"]').value = 100;
+  tr.querySelector('input[data-field="ingreso"]').value = 150;
+  tr.querySelector('input[data-field="margen"]').value = 0.6;
+  tr.querySelector('input[data-field="servicio"]').value = 10;
+  tr.querySelector('input[data-field="retencion"]').value = 0.6;
+
+  tbody.appendChild(tr);
+  recalc();
+}
+
+function removeChannel() {
+  const tbody = document.querySelector("#tablaCanales tbody");
+  const rows = tbody.querySelectorAll(".channel-row");
+  if (rows.length > 1) tbody.removeChild(rows[rows.length - 1]);
+  recalc();
+}
+
+function updateRemoveButtonState() {
+  const rows = document.querySelectorAll(".channel-row");
+  document.getElementById("removeChannelBtn").disabled = rows.length <= 1;
+}
+
+// ---- sensibilidades ----
+function clamp01(x){ return Math.max(0, Math.min(0.99, x)); }
+
+function applySensitivity(kind) {
+  document.querySelectorAll(".channel-row").forEach(row => {
+    const ret = row.querySelector('input[data-field="retencion"]');
+    const mkt = row.querySelector('input[data-field="mkt"]');
+    const ventas = row.querySelector('input[data-field="ventas"]');
+    const margen = row.querySelector('input[data-field="margen"]');
+
+    if (kind === "retPlus") {
+      ret.value = clamp01((parseFloat(ret.value) || 0) * 1.10).toFixed(2);
+    }
+    if (kind === "cacMinus") {
+      mkt.value = Math.max(0, (parseFloat(mkt.value) || 0) * 0.90).toFixed(0);
+      ventas.value = Math.max(0, (parseFloat(ventas.value) || 0) * 0.90).toFixed(0);
+    }
+    if (kind === "marginPlus") {
+      margen.value = clamp01((parseFloat(margen.value) || 0) + 0.05).toFixed(2);
+    }
+  });
+  recalc();
+}
+
+// ---- escenarios (localStorage) ----
+const LS_KEY = "cac_clv_scenarios_v1";
+
+function getState() {
+  const sector = document.getElementById("sectorSelect").value;
+  const advanced = document.getElementById("advancedToggle").checked;
+  const r = parseFloat(document.getElementById("discountRate").value) || 0;
+
+  const rows = [...document.querySelectorAll(".channel-row")].map(row => ({
+    nombre: row.querySelector('input[data-field="nombre"]').value,
+    mkt: parseFloat(row.querySelector('input[data-field="mkt"]').value) || 0,
+    ventas: parseFloat(row.querySelector('input[data-field="ventas"]').value) || 0,
+    clientes: parseFloat(row.querySelector('input[data-field="clientes"]').value) || 0,
+    ingreso: parseFloat(row.querySelector('input[data-field="ingreso"]').value) || 0,
+    margen: parseFloat(row.querySelector('input[data-field="margen"]').value) || 0,
+    servicio: parseFloat(row.querySelector('input[data-field="servicio"]').value) || 0,
+    retencion: parseFloat(row.querySelector('input[data-field="retencion"]').value) || 0
+  }));
+
+  return { sector, advanced, r, activeBench, rows };
+}
+
+function setState(state) {
+  // sector
+  document.getElementById("sectorSelect").value = state.sector || "saas";
+
+  // si custom, respeta benchmarks guardados
+  if ((state.sector === "custom") && state.activeBench) activeBench = { ...state.activeBench };
+  else updateBenchUI(); // carga benchmarks del sector
+
+  // toggles
+  document.getElementById("advancedToggle").checked = !!state.advanced;
+  document.getElementById("discountRate").value = (state.r ?? 0.10);
+
+  // panel advanced
+  const panel = document.getElementById("advancedPanel");
+  if (state.advanced) panel.classList.add("visible");
+  else panel.classList.remove("visible");
+
+  // rows
+  const tbody = document.querySelector("#tablaCanales tbody");
+  tbody.innerHTML = "";
+  (state.rows || []).forEach(r => {
+    const tr = document.createElement("tr");
+    tr.className = "channel-row";
+    tr.innerHTML = rowTemplateHTML;
+    tr.querySelector('input[data-field="nombre"]').value = r.nombre ?? "";
+    tr.querySelector('input[data-field="mkt"]').value = r.mkt ?? 0;
+    tr.querySelector('input[data-field="ventas"]').value = r.ventas ?? 0;
+    tr.querySelector('input[data-field="clientes"]').value = r.clientes ?? 0;
+    tr.querySelector('input[data-field="ingreso"]').value = r.ingreso ?? 0;
+    tr.querySelector('input[data-field="margen"]').value = r.margen ?? 0;
+    tr.querySelector('input[data-field="servicio"]').value = r.servicio ?? 0;
+    tr.querySelector('input[data-field="retencion"]').value = r.retencion ?? 0;
+    tbody.appendChild(tr);
+  });
+
+  // UI bench text/legend
+  document.getElementById("benchLine").textContent =
+    `Umbrales LTV/CAC (Riesgo < ${activeBench.bad} | OK ≥ ${activeBench.ok} | Saludable ≥ ${activeBench.good}) · Payback objetivo: ≤ ${activeBench.payback} meses.`;
+  document.getElementById("legendLine").textContent =
+    `Semáforo sectorial: Riesgo < ${activeBench.bad} · OK ≥ ${activeBench.ok} · Saludable ≥ ${activeBench.good}. Payback objetivo ≤ ${activeBench.payback} meses.`;
+
+  recalc();
+}
+
+function loadScenarioList() {
+  const sel = document.getElementById("scenarioSelect");
+  const scenarios = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+  sel.innerHTML = "";
+  Object.keys(scenarios).sort().forEach(name => {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  });
+  if (!sel.options.length) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "— (sin escenarios guardados) —";
+    sel.appendChild(opt);
+  }
+}
+
+function saveScenario() {
+  const name = (document.getElementById("scenarioName").value || "").trim();
+  if (!name) { alert("Pon un nombre al escenario."); return; }
+
+  const scenarios = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+  scenarios[name] = getState();
+  localStorage.setItem(LS_KEY, JSON.stringify(scenarios));
+  loadScenarioList();
+  alert("Escenario guardado.");
+}
+
+function loadScenario() {
+  const name = document.getElementById("scenarioSelect").value;
+  const scenarios = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+  if (!scenarios[name]) return;
+  setState(scenarios[name]);
+}
+
+function deleteScenario() {
+  const name = document.getElementById("scenarioSelect").value;
+  const scenarios = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+  if (!scenarios[name]) return;
+  delete scenarios[name];
+  localStorage.setItem(LS_KEY, JSON.stringify(scenarios));
+  loadScenarioList();
+}
+
+function exportJSON() {
+  document.getElementById("jsonBox").value = JSON.stringify(getState(), null, 2);
+}
+
+function importJSON() {
+  const txt = document.getElementById("jsonBox").value.trim();
+  if (!txt) { alert("Pega un JSON válido."); return; }
+  try {
+    const state = JSON.parse(txt);
+    setState(state);
+  } catch(e) {
+    alert("JSON inválido.");
+  }
+}
+
+// ---- modal benchmarks ----
+function openBenchModal() {
+  const modal = document.getElementById("benchModal");
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+
+  // cargar valores actuales
+  document.getElementById("bmBad").value = activeBench.bad;
+  document.getElementById("bmOk").value = activeBench.ok;
+  document.getElementById("bmGood").value = activeBench.good;
+  document.getElementById("bmPayback").value = activeBench.payback;
+  document.getElementById("bmNote").value = activeBench.note || "";
+}
+
+function closeBenchModal() {
+  const modal = document.getElementById("benchModal");
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+function applyBenchFromModal() {
+  const bad = parseFloat(document.getElementById("bmBad").value);
+  const ok = parseFloat(document.getElementById("bmOk").value);
+  const good = parseFloat(document.getElementById("bmGood").value);
+  const payback = parseFloat(document.getElementById("bmPayback").value);
+  const note = document.getElementById("bmNote").value || "";
+
+  // en custom o no, se aplican como activeBench
+  activeBench = { bad, ok, good, payback, note };
+
+  document.getElementById("benchLine").textContent =
+    `Umbrales LTV/CAC (Riesgo < ${activeBench.bad} | OK ≥ ${activeBench.ok} | Saludable ≥ ${activeBench.good}) · Payback objetivo: ≤ ${activeBench.payback} meses.`;
+  document.getElementById("legendLine").textContent =
+    `Semáforo sectorial: Riesgo < ${activeBench.bad} · OK ≥ ${activeBench.ok} · Saludable ≥ ${activeBench.good}. Payback objetivo ≤ ${activeBench.payback} meses.`;
+
+  closeBenchModal();
+  recalc();
+}
+
+function resetBenchToSector() {
+  const sector = document.getElementById("sectorSelect").value;
+  if (sector === "custom") {
+    // si está en custom, lo dejamos con valores por defecto de custom
+    activeBench = { ...sectorBenchmarks.custom };
+  } else {
+    activeBench = { ...sectorBenchmarks[sector] };
+  }
+  closeBenchModal();
+  updateBenchUI();
+}
+
+// ---- eventos ----
+document.addEventListener("input", (e) => {
+  if (e.target.matches('input[data-field]') || e.target.id === "discountRate") recalc();
+});
+
+document.addEventListener("change", (e) => {
+  if (e.target.id === "advancedToggle") {
+    const panel = document.getElementById("advancedPanel");
+    if (e.target.checked) panel.classList.add("visible");
+    else panel.classList.remove("visible");
+    recalc();
+  }
+  if (e.target.id === "sectorSelect") updateBenchUI();
+});
+
+// init
+window.addEventListener("DOMContentLoaded", () => {
+  // template de fila
+  const firstRow = document.querySelector(".channel-row");
+  rowTemplateHTML = firstRow.innerHTML;
+
+  // botones filas
+  document.getElementById("addChannelBtn").addEventListener("click", addChannel);
+  document.getElementById("removeChannelBtn").addEventListener("click", removeChannel);
+
+  // sensibilidades
+  document.getElementById("btnRetPlus").addEventListener("click", () => applySensitivity("retPlus"));
+  document.getElementById("btnCacMinus").addEventListener("click", () => applySensitivity("cacMinus"));
+  document.getElementById("btnMarginPlus").addEventListener("click", () => applySensitivity("marginPlus"));
+
+  // reset total
+  initialState = getState();
+  document.getElementById("btnReset").addEventListener("click", () => setState(initialState));
+
+  // escenarios
+  document.getElementById("saveScenarioBtn").addEventListener("click", saveScenario);
+  document.getElementById("loadScenarioBtn").addEventListener("click", loadScenario);
+  document.getElementById("deleteScenarioBtn").addEventListener("click", deleteScenario);
+  document.getElementById("exportBtn").addEventListener("click", exportJSON);
+  document.getElementById("importBtn").addEventListener("click", importJSON);
+
+  // modal benchmarks
+  document.getElementById("openBenchBtn").addEventListener("click", openBenchModal);
+  document.getElementById("closeBenchBtn").addEventListener("click", closeBenchModal);
+  document.getElementById("applyBenchBtn").addEventListener("click", applyBenchFromModal);
+  document.getElementById("resetBenchBtn").addEventListener("click", resetBenchToSector);
+
+  // arranque
+  updateBenchUI();
+  loadScenarioList();
+  updateRemoveButtonState();
+  recalc();
+});
+
+  
+// === FORMATO CON SEPARADORES DE MILES EN PANTALLA (inputs) ===
+function unformatNum(v){
+  if (v === null || v === undefined) return "";
+  return String(v).replace(/\./g, "").replace(",", ".");
+}
+
+function formatWithThousands(v){
+  if (v === null || v === undefined || v === "") return "";
+  const n = Number(String(v).replace(",", "."));
+  if (!Number.isFinite(n)) return v;
+  return n.toLocaleString("es-ES", { maximumFractionDigits: 4 });
+}
+
+// Formatear al salir del campo y desformatear al entrar
+document.addEventListener("focusin", (e)=>{
+  if(e.target.matches('input[data-field]')){
+    e.target.value = unformatNum(e.target.value);
+  }
+});
+
+document.addEventListener("focusout", (e)=>{
+  if(e.target.matches('input[data-field]')){
+    e.target.value = formatWithThousands(e.target.value);
+    recalc();
+  }
+});
+
+// === Mobile Executive View toggle ===
+(function(){
+  const KEY = "mobile_view_mode_v1"; // "exec" or "full"
+  function applyMode(mode){
+    document.body.classList.toggle("mobile-exec", mode === "exec");
+    const btn = document.getElementById("mobileViewToggleBtn");
+    if(btn){
+      btn.textContent = mode === "exec" ? "📱 Vista: Executive" : "📱 Vista: Completa";
+    }
+  }
+
+  function isMobile(){
+    return window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if(isMobile()){
+      const saved = localStorage.getItem(KEY) || "exec";
+      applyMode(saved);
+    }
+
+    const btn = document.getElementById("mobileViewToggleBtn");
+    if(btn){
+      btn.addEventListener("click", () => {
+        const current = document.body.classList.contains("mobile-exec") ? "exec" : "full";
+        const next = current === "exec" ? "full" : "exec";
+        localStorage.setItem(KEY, next);
+        applyMode(next);
+      });
+    }
+
+    window.addEventListener("resize", () => {
+      if(isMobile()){
+        const saved = localStorage.getItem(KEY) || "exec";
+        applyMode(saved);
+      } else {
+        document.body.classList.remove("mobile-exec");
+      }
+    });
+  });
+})();
+
+</script>
+</body>
+</html>
